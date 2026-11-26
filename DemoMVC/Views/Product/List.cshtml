@@ -1,4 +1,4 @@
-@model IEnumerable<DemoMVC.Models.Product>
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.Product>
 
 @{
     ViewData["Title"] = "Danh sách sản phẩm";
@@ -21,6 +21,8 @@
 
         <a asp-controller="Product"
            asp-action="Create"
+           data-ajax-modal
+           data-modal-title="Thêm sản phẩm"
            class="btn btn-success">
             + Thêm sản phẩm
         </a>
@@ -44,109 +46,27 @@
                     @TempData["SuccessMessage"]
                 </div>
             }
+            <div id="ajaxFeedback" aria-live="polite"></div>
 
 
-            <div class="table-responsive">
+            <form method="get" class="row g-2 align-items-center mb-3">
+                <div class="col-sm-8 col-md-6">
+                    <label class="visually-hidden" for="productSearch">Tìm sản phẩm</label>
+                    <input id="productSearch" type="search" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Tìm theo tên hoặc mô tả..." />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <div class="col-auto">
+                        <a asp-action="List" class="btn btn-outline-secondary">Xóa lọc</a>
+                    </div>
+                }
+            </form>
 
-                <table class="table table-hover align-middle">
-
-                    <thead class="table-light">
-
-                        <tr>
-                            <th>ID</th>
-                            <th>Tên sản phẩm</th>
-                            <th>Giá</th>
-                            <th>Mô tả</th>
-                            <th>Thao tác</th>
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        @if (Model != null && Model.Any())
-                        {
-                            foreach (var product in Model)
-                            {
-                                <tr>
-
-                                    <!-- ID -->
-                                    <td>
-                                        @product.Id
-                                    </td>
-
-
-                                    <!-- Tên -->
-                                    <td>
-                                        @product.Name
-                                    </td>
-
-
-                                    <!-- Giá -->
-                                    <td>
-                                        @product.Price.ToString("N0") VNĐ
-                                    </td>
-
-
-                                    <!-- Mô tả -->
-                                    <td>
-                                        @product.Description
-                                    </td>
-
-
-                                    <!-- Thao tác -->
-                                    <td>
-
-                                        <!-- Chi tiết -->
-                                        <a asp-controller="Product"
-                                           asp-action="Details"
-                                           asp-route-id="@product.Id"
-                                           class="btn btn-sm btn-primary">
-                                            Chi tiết
-                                        </a>
-
-
-                                        <!-- Sửa -->
-                                        <a asp-controller="Product"
-                                           asp-action="Edit"
-                                           asp-route-id="@product.Id"
-                                           class="btn btn-sm btn-warning">
-                                            Sửa
-                                        </a>
-
-
-                                        <!-- Xóa -->
-                                        <a asp-controller="Product"
-                                           asp-action="Delete"
-                                           asp-route-id="@product.Id"
-                                           class="btn btn-sm btn-danger">
-                                            Xóa
-                                        </a>
-
-                                    </td>
-
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-
-                                <td colspan="5"
-                                    class="text-center text-muted py-4">
-
-                                    Chưa có sản phẩm nào.
-
-                                </td>
-
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-
+            <div id="listResults" data-refresh-url="@Url.Action("List", "Product", new { searchTerm = Model.SearchTerm, page = Model.PageNumber })">
+                <partial name="_ProductResults" model="Model" />
             </div>
 
         </div>
@@ -154,3 +74,9 @@
     </div>
 
 </div>
+
+<partial name="_CrudModal" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,26 @@
+@model IEnumerable<DemoMVC.Models.SinhVien>
+
+@if (Model.Any())
+{
+    foreach (var sinhVien in Model)
+    {
+        <tr>
+            <td class="fw-semibold">@sinhVien.MaSinhVien</td>
+            <td>@sinhVien.HoTen</td>
+            <td>@sinhVien.NamNhapHoc</td>
+            <td>@sinhVien.MaHeDaoTao</td>
+            <td>@sinhVien.MaNganh</td>
+            <td>@(sinhVien.Khoa?.TenKhoa ?? "Không xác định")</td>
+            <td class="text-end text-nowrap">
+                <a asp-action="Edit" asp-route-id="@sinhVien.MaSinhVien" data-ajax-modal data-modal-title="Sửa thông tin sinh viên" class="btn btn-sm btn-outline-primary">Sửa</a>
+                <a asp-action="Delete" asp-route-id="@sinhVien.MaSinhVien" data-ajax-modal data-modal-title="Xóa sinh viên" class="btn btn-sm btn-outline-danger">Xóa</a>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="7" class="text-center text-muted py-5">Không tìm thấy sinh viên phù hợp.</td>
+    </tr>
+}

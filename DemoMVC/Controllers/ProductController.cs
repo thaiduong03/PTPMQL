@@ -1,5 +1,6 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,19 +19,53 @@ public class ProductController : Controller
     public IActionResult Index() => RedirectToAction(nameof(List));
 
     // GET: /Product/List
-    public IActionResult List()
+    public async Task<IActionResult> List(string? searchTerm, int page = 1)
     {
-        var products = _context.Products
-            .OrderBy(product => product.Id)
-            .ToList();
+        searchTerm = searchTerm?.Trim();
+        var query = _context.Products.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(product =>
+                product.Name.Contains(searchTerm) ||
+                product.Description.Contains(searchTerm));
+        }
 
-        return View(products);
+        var totalCount = await query.CountAsync();
+        var pageSize = PagedResult<Product>.DefaultPageSize;
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        page = Math.Clamp(page, 1, Math.Max(totalPages, 1));
+
+        var products = await query
+            .OrderBy(product => product.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        var result = new PagedResult<Product>
+        {
+            Items = products,
+            PageNumber = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            SearchTerm = searchTerm
+        };
+
+        if (Request.IsAjaxRequest())
+        {
+            return PartialView("_ProductResults", result);
+        }
+
+        return View(result);
     }
 
     // GET: /Product/Create
     [HttpGet]
     public IActionResult Create()
     {
+        if (Request.IsAjaxRequest())
+        {
+            return PartialView("_CreateModal");
+        }
+
         return View();
     }
 
@@ -41,6 +76,11 @@ public class ProductController : Controller
     {
         if (!ModelState.IsValid)
         {
+            if (Request.IsAjaxRequest())
+            {
+                return PartialView("_CreateModal", product);
+            }
+
             return View(product);
         }
 
@@ -51,6 +91,11 @@ public class ProductController : Controller
         // SQL Server tự sinh ID
         TempData["SuccessMessage"] =
             "Sản phẩm đã được tạo thành công.";
+
+        if (Request.IsAjaxRequest())
+        {
+            return Json(new { success = true, message = TempData["SuccessMessage"] });
+        }
 
         return RedirectToAction(
             nameof(Details),
@@ -86,6 +131,11 @@ public class ProductController : Controller
             return NotFound();
         }
 
+        if (Request.IsAjaxRequest())
+        {
+            return PartialView("_EditModal", product);
+        }
+
         return View(product);
     }
 
@@ -99,17 +149,22 @@ public class ProductController : Controller
             return NotFound();
         }
 
-        if (!ModelState.IsValid)
-        {
-            return View(product);
-        }
-
         var existingProduct = _context.Products
             .FirstOrDefault(p => p.Id == id);
 
         if (existingProduct == null)
         {
             return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            if (Request.IsAjaxRequest())
+            {
+                return PartialView("_EditModal", product);
+            }
+
+            return View(product);
         }
 
         existingProduct.Name = product.Name;
@@ -119,6 +174,11 @@ public class ProductController : Controller
 
         TempData["SuccessMessage"] =
             "Sản phẩm đã được cập nhật thành công.";
+
+        if (Request.IsAjaxRequest())
+        {
+            return Json(new { success = true, message = TempData["SuccessMessage"] });
+        }
 
         return RedirectToAction(
             nameof(Details),
@@ -134,6 +194,11 @@ public IActionResult Delete(int id)
     if (product == null)
     {
         return NotFound();
+    }
+
+    if (Request.IsAjaxRequest())
+    {
+        return PartialView("_DeleteModal", product);
     }
 
     return View(product);
@@ -157,6 +222,11 @@ public IActionResult DeleteConfirmed(int id)
 
     TempData["SuccessMessage"] =
         "Sản phẩm đã được xóa thành công.";
+
+    if (Request.IsAjaxRequest())
+    {
+        return Json(new { success = true, message = TempData["SuccessMessage"] });
+    }
 
     return RedirectToAction(nameof(List));
 }

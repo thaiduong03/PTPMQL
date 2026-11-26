@@ -1,4 +1,4 @@
-@model IEnumerable<DemoMVC.Models.Khoa>
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.Khoa>
 
 @{
     ViewData["Title"] = "Quản lý khoa";
@@ -9,7 +9,7 @@
         <h1 class="h2 mb-1">Quản lý khoa</h1>
         <p class="text-muted mb-0">Danh sách khoa và số sinh viên thuộc từng khoa.</p>
     </div>
-    <a asp-action="Create" class="btn btn-success">Thêm khoa</a>
+    <a asp-action="Create" data-ajax-modal data-modal-title="Thêm khoa" class="btn btn-success">Thêm khoa</a>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)
@@ -20,45 +20,34 @@
 {
     <div class="alert alert-danger" role="alert">@errorMessage</div>
 }
+<div id="ajaxFeedback" aria-live="polite"></div>
 
 <div class="card shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th scope="col">Mã khoa</th>
-                    <th scope="col">Tên khoa</th>
-                    <th scope="col">Mô tả</th>
-                    <th scope="col" class="text-center">Sinh viên</th>
-                    <th scope="col" class="text-end">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Any())
-                {
-                    foreach (var khoa in Model)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@khoa.MaKhoa</td>
-                            <td>@khoa.TenKhoa</td>
-                            <td>@(string.IsNullOrWhiteSpace(khoa.MoTa) ? "—" : khoa.MoTa)</td>
-                            <td class="text-center">@khoa.SinhViens.Count</td>
-                            <td class="text-end text-nowrap">
-                                <a asp-action="Edit" asp-route-id="@khoa.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
-                                <a asp-action="Delete" asp-route-id="@khoa.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
-                            </td>
-                        </tr>
-                    }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5" class="text-center text-muted py-5">
-                            Chưa có khoa nào. <a asp-action="Create">Thêm khoa đầu tiên</a>.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center mb-3">
+            <div class="col-sm-8 col-md-6">
+                <label class="visually-hidden" for="khoaSearch">Tìm khoa</label>
+                <input id="khoaSearch" type="search" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Tìm theo mã, tên hoặc mô tả..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <div class="col-auto">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            }
+        </form>
+
+        <div id="listResults" data-refresh-url="@Url.Action("Index", "Khoa", new { searchTerm = Model.SearchTerm, page = Model.PageNumber })">
+            <partial name="_KhoaResults" model="Model" />
+        </div>
     </div>
 </div>
+
+<partial name="_CrudModal" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

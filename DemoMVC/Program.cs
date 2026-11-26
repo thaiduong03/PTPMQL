@@ -13,6 +13,8 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+await StudentDataSeeder.EnsureSeedBatchAsync(app.Services);
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

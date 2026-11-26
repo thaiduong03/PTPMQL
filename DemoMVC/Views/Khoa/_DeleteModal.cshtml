@@ -1,0 +1,27 @@
+@model DemoMVC.Models.Khoa
+@{
+    var hasStudents = Model.SinhViens.Count > 0;
+}
+
+@if (hasStudents)
+{
+    <div class="alert alert-warning" role="alert">
+        Khoa này đang có @Model.SinhViens.Count sinh viên nên không thể xóa.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">Bạn có chắc chắn muốn xóa khoa này không? Thao tác này không thể hoàn tác.</div>
+}
+<dl class="row">
+    <dt class="col-sm-3">Mã khoa</dt>
+    <dd class="col-sm-9">@Model.MaKhoa</dd>
+    <dt class="col-sm-3">Tên khoa</dt>
+    <dd class="col-sm-9">@Model.TenKhoa</dd>
+    <dt class="col-sm-3">Sinh viên</dt>
+    <dd class="col-sm-9">@Model.SinhViens.Count</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger" disabled="@hasStudents">Xác nhận xóa</button>
+</form>
