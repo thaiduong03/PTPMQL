@@ -1,6 +1,9 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
+<<<<<<< HEAD
 using DemoMVC.ViewModels;
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -14,6 +17,7 @@ public class SinhVienController : Controller
 
     public SinhVienController(ApplicationDbContext context) => _context = context;
 
+<<<<<<< HEAD
     public async Task<IActionResult> Index(string? searchTerm, int page = 1)
     {
         searchTerm = searchTerm?.Trim();
@@ -51,15 +55,22 @@ public class SinhVienController : Controller
             ? PartialView("_SinhVienResults", result)
             : View(result);
     }
+=======
+    public async Task<IActionResult> Index() => View(await _context.SinhViens.Include(s => s.Khoa).OrderBy(s => s.MaSinhVien).ToListAsync());
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
 
     [HttpGet]
     public async Task<IActionResult> Create()
     {
         await LoadKhoas();
+<<<<<<< HEAD
         var sinhVien = new SinhVien { NamNhapHoc = DateTime.Today.Year };
         return Request.IsAjaxRequest()
             ? PartialView("_CreateModal", sinhVien)
             : View(sinhVien);
+=======
+        return View(new SinhVien { NamNhapHoc = DateTime.Today.Year });
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -103,9 +114,12 @@ public class SinhVienController : Controller
                 {
                     await _context.SaveChangesAsync();
                     TempData["SuccessMessage"] = $"Đã thêm sinh viên với mã {sinhVien.MaSinhVien}.";
+<<<<<<< HEAD
                     if (Request.IsAjaxRequest())
                         return Json(new { success = true, message = TempData["SuccessMessage"] });
 
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateException exception)
@@ -119,9 +133,13 @@ public class SinhVienController : Controller
             }
         }
         await LoadKhoas(sinhVien.KhoaId);
+<<<<<<< HEAD
         return Request.IsAjaxRequest()
             ? PartialView("_CreateModal", sinhVien)
             : View(sinhVien);
+=======
+        return View(sinhVien);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
     }
 
     [HttpGet]
@@ -130,9 +148,13 @@ public class SinhVienController : Controller
         var sinhVien = await _context.SinhViens.FindAsync(id);
         if (sinhVien == null) return NotFound();
         await LoadKhoas(sinhVien.KhoaId);
+<<<<<<< HEAD
         return Request.IsAjaxRequest()
             ? PartialView("_EditModal", sinhVien)
             : View(sinhVien);
+=======
+        return View(sinhVien);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -154,18 +176,25 @@ public class SinhVienController : Controller
         if (!ModelState.IsValid)
         {
             await LoadKhoas(sinhVien.KhoaId);
+<<<<<<< HEAD
             return Request.IsAjaxRequest()
                 ? PartialView("_EditModal", sinhVien)
                 : View(sinhVien);
+=======
+            return View(sinhVien);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
         }
 
         existingSinhVien.HoTen = sinhVien.HoTen;
         existingSinhVien.KhoaId = sinhVien.KhoaId;
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = "Đã cập nhật thông tin sinh viên.";
+<<<<<<< HEAD
         if (Request.IsAjaxRequest())
             return Json(new { success = true, message = TempData["SuccessMessage"] });
 
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
         return RedirectToAction(nameof(Index));
     }
 
@@ -173,11 +202,15 @@ public class SinhVienController : Controller
     public async Task<IActionResult> Delete(string id)
     {
         var sinhVien = await _context.SinhViens.Include(s => s.Khoa).FirstOrDefaultAsync(s => s.MaSinhVien == id);
+<<<<<<< HEAD
         if (sinhVien == null) return NotFound();
 
         return Request.IsAjaxRequest()
             ? PartialView("_DeleteModal", sinhVien)
             : View(sinhVien);
+=======
+        return sinhVien == null ? NotFound() : View(sinhVien);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
     }
 
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
@@ -188,9 +221,12 @@ public class SinhVienController : Controller
         _context.SinhViens.Remove(sinhVien);
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = "Đã xóa sinh viên.";
+<<<<<<< HEAD
         if (Request.IsAjaxRequest())
             return Json(new { success = true, message = TempData["SuccessMessage"] });
 
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
         return RedirectToAction(nameof(Index));
     }
 

@@ -1,6 +1,9 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
+<<<<<<< HEAD
 using DemoMVC.ViewModels;
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +15,7 @@ public class KhoaController : Controller
 
     public KhoaController(ApplicationDbContext context) => _context = context;
 
+<<<<<<< HEAD
     public async Task<IActionResult> Index(string? searchTerm, int page = 1)
     {
         searchTerm = searchTerm?.Trim();
@@ -54,12 +58,19 @@ public class KhoaController : Controller
     [HttpGet]
     public IActionResult Create() =>
         Request.IsAjaxRequest() ? PartialView("_CreateModal") : View();
+=======
+    public async Task<IActionResult> Index() => View(await _context.Khoas.Include(k => k.SinhViens).OrderBy(k => k.MaKhoa).ToListAsync());
+
+    [HttpGet]
+    public IActionResult Create() => View();
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Khoa khoa)
     {
         if (await _context.Khoas.AnyAsync(k => k.MaKhoa == khoa.MaKhoa))
             ModelState.AddModelError(nameof(khoa.MaKhoa), "Mã khoa đã tồn tại.");
+<<<<<<< HEAD
         if (!ModelState.IsValid)
         {
             return Request.IsAjaxRequest()
@@ -73,6 +84,12 @@ public class KhoaController : Controller
         if (Request.IsAjaxRequest())
             return Json(new { success = true, message = TempData["SuccessMessage"] });
 
+=======
+        if (!ModelState.IsValid) return View(khoa);
+        _context.Khoas.Add(khoa);
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "Đã thêm khoa.";
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
         return RedirectToAction(nameof(Index));
     }
 
@@ -80,11 +97,15 @@ public class KhoaController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var khoa = await _context.Khoas.FindAsync(id);
+<<<<<<< HEAD
         if (khoa == null) return NotFound();
 
         return Request.IsAjaxRequest()
             ? PartialView("_EditModal", khoa)
             : View(khoa);
+=======
+        return khoa == null ? NotFound() : View(khoa);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -97,21 +118,28 @@ public class KhoaController : Controller
 
         if (await _context.Khoas.AnyAsync(k => k.Id != id && k.MaKhoa == khoa.MaKhoa))
             ModelState.AddModelError(nameof(khoa.MaKhoa), "Mã khoa đã tồn tại.");
+<<<<<<< HEAD
         if (!ModelState.IsValid)
         {
             return Request.IsAjaxRequest()
                 ? PartialView("_EditModal", khoa)
                 : View(khoa);
         }
+=======
+        if (!ModelState.IsValid) return View(khoa);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
 
         existingKhoa.MaKhoa = khoa.MaKhoa;
         existingKhoa.TenKhoa = khoa.TenKhoa;
         existingKhoa.MoTa = khoa.MoTa;
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = "Đã cập nhật khoa.";
+<<<<<<< HEAD
         if (Request.IsAjaxRequest())
             return Json(new { success = true, message = TempData["SuccessMessage"] });
 
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
         return RedirectToAction(nameof(Index));
     }
 
@@ -119,11 +147,15 @@ public class KhoaController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var khoa = await _context.Khoas.Include(k => k.SinhViens).FirstOrDefaultAsync(k => k.Id == id);
+<<<<<<< HEAD
         if (khoa == null) return NotFound();
 
         return Request.IsAjaxRequest()
             ? PartialView("_DeleteModal", khoa)
             : View(khoa);
+=======
+        return khoa == null ? NotFound() : View(khoa);
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
     }
 
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
@@ -133,20 +165,26 @@ public class KhoaController : Controller
         if (khoa == null) return NotFound();
         if (khoa.SinhViens.Count > 0)
         {
+<<<<<<< HEAD
             if (Request.IsAjaxRequest())
             {
                 return Conflict(new { message = "Không thể xóa khoa đang có sinh viên." });
             }
 
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
             TempData["ErrorMessage"] = "Không thể xóa khoa đang có sinh viên.";
             return RedirectToAction(nameof(Index));
         }
         _context.Khoas.Remove(khoa);
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = "Đã xóa khoa.";
+<<<<<<< HEAD
         if (Request.IsAjaxRequest())
             return Json(new { success = true, message = TempData["SuccessMessage"] });
 
+=======
+>>>>>>> 2c81352df37a4a47802a933605168779f3912104
         return RedirectToAction(nameof(Index));
     }
 }
