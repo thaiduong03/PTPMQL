@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 @model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.Khoa>
-=======
-@model IEnumerable<DemoMVC.Models.Khoa>
->>>>>>> 2c81352df37a4a47802a933605168779f3912104
 
 @{
     ViewData["Title"] = "Quản lý khoa";
@@ -13,11 +9,7 @@
         <h1 class="h2 mb-1">Quản lý khoa</h1>
         <p class="text-muted mb-0">Danh sách khoa và số sinh viên thuộc từng khoa.</p>
     </div>
-<<<<<<< HEAD
     <a asp-action="Create" data-ajax-modal data-modal-title="Thêm khoa" class="btn btn-success">Thêm khoa</a>
-=======
-    <a asp-action="Create" class="btn btn-success">Thêm khoa</a>
->>>>>>> 2c81352df37a4a47802a933605168779f3912104
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)
@@ -28,7 +20,6 @@
 {
     <div class="alert alert-danger" role="alert">@errorMessage</div>
 }
-<<<<<<< HEAD
 <div id="ajaxFeedback" aria-live="polite"></div>
 
 <div class="card shadow-sm">
@@ -60,47 +51,3 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-=======
-
-<div class="card shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th scope="col">Mã khoa</th>
-                    <th scope="col">Tên khoa</th>
-                    <th scope="col">Mô tả</th>
-                    <th scope="col" class="text-center">Sinh viên</th>
-                    <th scope="col" class="text-end">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Any())
-                {
-                    foreach (var khoa in Model)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@khoa.MaKhoa</td>
-                            <td>@khoa.TenKhoa</td>
-                            <td>@(string.IsNullOrWhiteSpace(khoa.MoTa) ? "—" : khoa.MoTa)</td>
-                            <td class="text-center">@khoa.SinhViens.Count</td>
-                            <td class="text-end text-nowrap">
-                                <a asp-action="Edit" asp-route-id="@khoa.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
-                                <a asp-action="Delete" asp-route-id="@khoa.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
-                            </td>
-                        </tr>
-                    }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5" class="text-center text-muted py-5">
-                            Chưa có khoa nào. <a asp-action="Create">Thêm khoa đầu tiên</a>.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
->>>>>>> 2c81352df37a4a47802a933605168779f3912104

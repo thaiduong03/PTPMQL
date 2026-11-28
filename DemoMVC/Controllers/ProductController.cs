@@ -21,7 +21,6 @@ public class ProductController : Controller
     // GET: /Product/List
     public async Task<IActionResult> List(string? searchTerm, int page = 1)
     {
-<<<<<<< HEAD
         searchTerm = searchTerm?.Trim();
         var query = _context.Products.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -30,11 +29,6 @@ public class ProductController : Controller
                 product.Name.Contains(searchTerm) ||
                 product.Description.Contains(searchTerm));
         }
-=======
-        var products = _context.Products
-            .OrderBy(product => product.Id)
-            .ToList();
->>>>>>> 2c81352df37a4a47802a933605168779f3912104
 
         var totalCount = await query.CountAsync();
         var pageSize = PagedResult<Product>.DefaultPageSize;
@@ -173,17 +167,6 @@ public class ProductController : Controller
             return View(product);
         }
 
-<<<<<<< HEAD
-=======
-        var existingProduct = _context.Products
-            .FirstOrDefault(p => p.Id == id);
-
-        if (existingProduct == null)
-        {
-            return NotFound();
-        }
-
->>>>>>> 2c81352df37a4a47802a933605168779f3912104
         existingProduct.Name = product.Name;
         existingProduct.Price = product.Price;
         existingProduct.Description = product.Description;
