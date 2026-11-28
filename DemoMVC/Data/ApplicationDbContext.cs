@@ -1,9 +1,11 @@
 using DemoMVC.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DemoMVC.Data;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options)
@@ -14,6 +16,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Product> Products { get; set; }
     public DbSet<Khoa> Khoas { get; set; }
     public DbSet<SinhVien> SinhViens { get; set; }
+    public DbSet<Permission> Permissions { get; set; }
+    public DbSet<RolePermission> RolePermissions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +36,23 @@ public class ApplicationDbContext : DbContext
             .WithMany(k => k.SinhViens)
             .HasForeignKey(s => s.KhoaId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Permission>()
+            .HasIndex(p => new { p.ControllerName, p.ActionName })
+            .IsUnique();
+
+        modelBuilder.Entity<RolePermission>(entity =>
+        {
+            entity.HasKey(rp => new { rp.RoleId, rp.PermissionId });
+            entity.HasOne(rp => rp.Role)
+                .WithMany()
+                .HasForeignKey(rp => rp.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(rp => rp.Permission)
+                .WithMany(p => p.RolePermissions)
+                .HasForeignKey(rp => rp.PermissionId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<Khoa>().HasData(
             new Khoa { Id = 1, MaKhoa = "DCT", TenKhoa = "Khoa Công nghệ thông tin", MoTa = "Đào tạo và nghiên cứu lĩnh vực công nghệ thông tin." },

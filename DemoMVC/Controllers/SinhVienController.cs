@@ -1,5 +1,7 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.Services;
+using DemoMVC.Services.Import;
 using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,8 +13,21 @@ namespace DemoMVC.Controllers;
 public class SinhVienController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly MaSinhVienGenerator _maSinhVienGenerator;
+    private readonly SinhVienImporter _importer;
+    private readonly ImportWorkflow _importWorkflow;
 
-    public SinhVienController(ApplicationDbContext context) => _context = context;
+    public SinhVienController(
+        ApplicationDbContext context,
+        MaSinhVienGenerator maSinhVienGenerator,
+        SinhVienImporter importer,
+        ImportWorkflow importWorkflow)
+    {
+        _context = context;
+        _maSinhVienGenerator = maSinhVienGenerator;
+        _importer = importer;
+        _importWorkflow = importWorkflow;
+    }
 
     public async Task<IActionResult> Index(string? searchTerm, int page = 1)
     {
@@ -75,29 +90,12 @@ public class SinhVienController : Controller
             ModelState.AddModelError(nameof(sinhVien.KhoaId), "Khoa được chọn không tồn tại.");
         if (ModelState.IsValid)
         {
-            var prefix = $"{sinhVien.NamNhapHoc % 100:00}{sinhVien.MaHeDaoTao}{sinhVien.MaNganh}";
-            var existingCodes = await _context.SinhViens
-                .Where(s => s.MaSinhVien.StartsWith(prefix))
-                .Select(s => s.MaSinhVien)
-                .ToListAsync();
-
-            var lastSequence = 0;
-            foreach (var existingCode in existingCodes)
-            {
-                if (existingCode.Length == 10 &&
-                    existingCode.AsSpan(prefix.Length, 4).ToString().All(char.IsAsciiDigit) &&
-                    int.TryParse(existingCode.AsSpan(prefix.Length, 4), out var sequence))
-                {
-                    lastSequence = Math.Max(lastSequence, sequence);
-                }
-            }
-
-            var next = lastSequence + 1;
-            if (next > 9999)
+            var maSinhVien = await _maSinhVienGenerator.NextAsync(sinhVien.NamNhapHoc, sinhVien.MaHeDaoTao, sinhVien.MaNganh);
+            if (maSinhVien == null)
                 ModelState.AddModelError(string.Empty, "Đã hết số thứ tự sinh viên cho tổ hợp năm, hệ đào tạo và ngành này.");
             else
             {
-                sinhVien.MaSinhVien = prefix + next.ToString("D4");
+                sinhVien.MaSinhVien = maSinhVien;
                 _context.SinhViens.Add(sinhVien);
                 try
                 {
@@ -193,6 +191,21 @@ public class SinhVienController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public Task<IActionResult> ImportTemplate() => _importWorkflow.TemplateAsync(this, _importer);
+
+    [HttpGet]
+    public IActionResult Import() => _importWorkflow.Form(this, _importer);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [RequestSizeLimit(ImportFileStore.MaxFileSize + 64 * 1024)]
+    public Task<IActionResult> ImportPreview(IFormFile? file, ImportMode mode) =>
+        _importWorkflow.PreviewAsync(this, _importer, file, mode);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> ImportConfirm(string token, ImportMode mode) =>
+        _importWorkflow.ConfirmAsync(this, _importer, token, mode);
 
     private async Task LoadKhoas(int? selectedId = null) =>
         ViewBag.KhoaId = new SelectList(await _context.Khoas.OrderBy(k => k.TenKhoa).ToListAsync(), "Id", "TenKhoa", selectedId);

@@ -70,8 +70,11 @@ $(function () {
         }).done(function (html) {
             $modalBody.html(html);
             prepareFormValidation();
-        }).fail(function () {
-            showModalError("Không thể tải biểu mẫu. Vui lòng thử lại.");
+        }).fail(function (xhr) {
+            $modalBody.empty();
+            showModalError(xhr.responseJSON && xhr.responseJSON.message
+                ? xhr.responseJSON.message
+                : "Không thể tải biểu mẫu. Vui lòng thử lại.");
         });
     });
 
@@ -87,10 +90,14 @@ $(function () {
         var $submit = $form.find(":submit");
         $submit.prop("disabled", true);
 
+        // Form tải file (import Excel) cần gửi multipart bằng FormData.
+        var isMultipart = ($form.attr("enctype") || "").toLowerCase() === "multipart/form-data";
         $.ajax({
             url: $form.attr("action"),
             method: ($form.attr("method") || "POST").toUpperCase(),
-            data: $form.serialize(),
+            data: isMultipart ? new FormData(form) : $form.serialize(),
+            processData: !isMultipart,
+            contentType: isMultipart ? false : "application/x-www-form-urlencoded; charset=UTF-8",
             headers: { "X-Requested-With": "XMLHttpRequest" }
         }).done(function (response) {
             if (response && typeof response === "object" && response.success) {

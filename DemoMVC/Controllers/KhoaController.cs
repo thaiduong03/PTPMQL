@@ -1,5 +1,6 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.Services.Import;
 using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,8 +10,15 @@ namespace DemoMVC.Controllers;
 public class KhoaController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly KhoaImporter _importer;
+    private readonly ImportWorkflow _importWorkflow;
 
-    public KhoaController(ApplicationDbContext context) => _context = context;
+    public KhoaController(ApplicationDbContext context, KhoaImporter importer, ImportWorkflow importWorkflow)
+    {
+        _context = context;
+        _importer = importer;
+        _importWorkflow = importWorkflow;
+    }
 
     public async Task<IActionResult> Index(string? searchTerm, int page = 1)
     {
@@ -149,4 +157,19 @@ public class KhoaController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public Task<IActionResult> ImportTemplate() => _importWorkflow.TemplateAsync(this, _importer);
+
+    [HttpGet]
+    public IActionResult Import() => _importWorkflow.Form(this, _importer);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [RequestSizeLimit(ImportFileStore.MaxFileSize + 64 * 1024)]
+    public Task<IActionResult> ImportPreview(IFormFile? file, ImportMode mode) =>
+        _importWorkflow.PreviewAsync(this, _importer, file, mode);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> ImportConfirm(string token, ImportMode mode) =>
+        _importWorkflow.ConfirmAsync(this, _importer, token, mode);
 }

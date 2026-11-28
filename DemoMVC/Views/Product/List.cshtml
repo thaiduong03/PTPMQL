@@ -19,13 +19,23 @@
             </p>
         </div>
 
-        <a asp-controller="Product"
-           asp-action="Create"
-           data-ajax-modal
-           data-modal-title="Thêm sản phẩm"
-           class="btn btn-success">
-            + Thêm sản phẩm
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Product" asp-action="ImportTemplate" class="btn btn-outline-secondary">Tải file mẫu</a>
+            <a asp-controller="Product"
+               asp-action="Import"
+               data-ajax-modal
+               data-modal-title="Nhập sản phẩm từ Excel"
+               class="btn btn-outline-success">
+                Nhập Excel
+            </a>
+            <a asp-controller="Product"
+               asp-action="Create"
+               data-ajax-modal
+               data-modal-title="Thêm sản phẩm"
+               class="btn btn-success">
+                + Thêm sản phẩm
+            </a>
+        </div>
 
     </div>
 
@@ -44,6 +54,12 @@
             {
                 <div class="alert alert-success">
                     @TempData["SuccessMessage"]
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["ErrorMessage"]
                 </div>
             }
             <div id="ajaxFeedback" aria-live="polite"></div>

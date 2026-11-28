@@ -1,0 +1,49 @@
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.ViewModels.Admin.UserRoleListItem>
+
+@{
+    ViewData["Title"] = "Gán role cho người dùng";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Gán role cho người dùng</h1>
+        <p class="text-muted mb-0">Danh sách tài khoản và các role đang được gán.</p>
+    </div>
+    <a asp-controller="Role" asp-action="Index" class="btn btn-outline-secondary">Quản lý role</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+<div id="ajaxFeedback" aria-live="polite"></div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center mb-3">
+            <div class="col-sm-8 col-md-6">
+                <label class="visually-hidden" for="userSearch">Tìm người dùng</label>
+                <input id="userSearch" type="search" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Tìm theo email hoặc họ tên..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <div class="col-auto">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            }
+        </form>
+
+        <div id="listResults" data-refresh-url="@Url.Action("Index", "UserRole", new { searchTerm = Model.SearchTerm, page = Model.PageNumber })">
+            <partial name="_UserRoleResults" model="Model" />
+        </div>
+    </div>
+</div>
+
+<partial name="_CrudModal" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

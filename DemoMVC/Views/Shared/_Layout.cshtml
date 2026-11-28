@@ -7,7 +7,17 @@
         bool isActive = controller == ctrl && (acts.Length == 0 || acts.Contains(action));
         return isActive ? "nav-link active" : "nav-link";
     }
+
+    var canProducts = await Permissions.HasPermissionAsync(User, "Product", "List");
+    var canCreateProduct = await Permissions.HasPermissionAsync(User, "Product", "Create");
+    var canKhoa = await Permissions.HasPermissionAsync(User, "Khoa", "Index");
+    var canSinhVien = await Permissions.HasPermissionAsync(User, "SinhVien", "Index");
+    var canRoles = await Permissions.HasPermissionAsync(User, "Role", "Index");
+    var canUserRoles = await Permissions.HasPermissionAsync(User, "UserRole", "Index");
+    var canPermissions = await Permissions.HasPermissionAsync(User, "Permission", "Index");
+    var adminActive = controller is "Role" or "UserRole" or "Permission";
 }
+@inject DemoMVC.Services.Permissions.IPermissionService Permissions
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -71,29 +81,64 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="@NavClass("Product", "List", "Details", "Edit", "Delete")"
-                               asp-controller="Product"
-                               asp-action="List">
-                                Sản phẩm
-                            </a>
-                        </li>
+                        @if (canProducts)
+                        {
+                            <li class="nav-item">
+                                <a class="@NavClass("Product", "List", "Details", "Edit", "Delete")"
+                                   asp-controller="Product"
+                                   asp-action="List">
+                                    Sản phẩm
+                                </a>
+                            </li>
+                        }
 
-                        <li class="nav-item">
-                            <a class="@NavClass("Product", "Create")"
-                               asp-controller="Product"
-                               asp-action="Create">
-                                Thêm sản phẩm
-                            </a>
-                        </li>
+                        @if (canCreateProduct)
+                        {
+                            <li class="nav-item">
+                                <a class="@NavClass("Product", "Create")"
+                                   asp-controller="Product"
+                                   asp-action="Create">
+                                    Thêm sản phẩm
+                                </a>
+                            </li>
+                        }
 
-                        <li class="nav-item">
-                            <a class="@NavClass("Khoa")" asp-controller="Khoa" asp-action="Index">Khoa</a>
-                        </li>
+                        @if (canKhoa)
+                        {
+                            <li class="nav-item">
+                                <a class="@NavClass("Khoa")" asp-controller="Khoa" asp-action="Index">Khoa</a>
+                            </li>
+                        }
 
-                        <li class="nav-item">
-                            <a class="@NavClass("SinhVien")" asp-controller="SinhVien" asp-action="Index">Sinh viên</a>
-                        </li>
+                        @if (canSinhVien)
+                        {
+                            <li class="nav-item">
+                                <a class="@NavClass("SinhVien")" asp-controller="SinhVien" asp-action="Index">Sinh viên</a>
+                            </li>
+                        }
+
+                        @if (canRoles || canUserRoles || canPermissions)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @(adminActive ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Quản trị
+                                </a>
+                                <ul class="dropdown-menu">
+                                    @if (canRoles)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Role" asp-action="Index">Quản lý role</a></li>
+                                    }
+                                    @if (canUserRoles)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="UserRole" asp-action="Index">Gán role cho người dùng</a></li>
+                                    }
+                                    @if (canPermissions)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Permission" asp-action="Index">Phân quyền</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
 
                         <li class="nav-item">
                             <a class="@NavClass("Home", "Privacy")"
@@ -104,6 +149,8 @@
                         </li>
 
                     </ul>
+
+                    <partial name="_LoginPartial" />
 
                 </div>
 

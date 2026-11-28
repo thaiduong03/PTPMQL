@@ -1,0 +1,13 @@
+@model DemoMVC.ViewModels.Account.EmailViewModel
+@{
+    ViewData["Title"] = "Gửi lại email xác thực";
+    ViewData["FormAction"] = "ResendConfirmation";
+    ViewData["Description"] = "Nhập email đã đăng ký để nhận lại liên kết xác thực tài khoản.";
+    ViewData["SubmitText"] = "Gửi lại email xác thực";
+}
+
+<partial name="_EmailForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

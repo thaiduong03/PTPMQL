@@ -9,7 +9,11 @@
         <h1 class="h2 mb-1">Quản lý khoa</h1>
         <p class="text-muted mb-0">Danh sách khoa và số sinh viên thuộc từng khoa.</p>
     </div>
-    <a asp-action="Create" data-ajax-modal data-modal-title="Thêm khoa" class="btn btn-success">Thêm khoa</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ImportTemplate" class="btn btn-outline-secondary">Tải file mẫu</a>
+        <a asp-action="Import" data-ajax-modal data-modal-title="Nhập khoa từ Excel" class="btn btn-outline-success">Nhập Excel</a>
+        <a asp-action="Create" data-ajax-modal data-modal-title="Thêm khoa" class="btn btn-success">Thêm khoa</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)

@@ -15,3 +15,5 @@ publish/
 # User-specific files
 *.user
 *.suo
+# Import Excel tạm thời
+DemoMVC/App_Data/

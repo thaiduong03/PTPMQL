@@ -1,0 +1,18 @@
+@* Bọc một partial modal thành trang đầy đủ khi truy cập trực tiếp (không qua Ajax). *@
+@{
+    var partialName = (string)ViewData["FormPartial"]!;
+    var backAction = ViewData["BackAction"] as string ?? "Index";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-4">@ViewData["Title"]</h1>
+                <partial name="@partialName" model="Model" />
+                <hr />
+                <a asp-action="@backAction" class="btn btn-outline-secondary btn-sm">Quay lại danh sách</a>
+            </div>
+        </div>
+    </div>
+</div>

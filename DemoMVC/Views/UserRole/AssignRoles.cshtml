@@ -1,0 +1,11 @@
+@model DemoMVC.ViewModels.Admin.AssignRolesViewModel
+@{
+    ViewData["Title"] = "Gán role";
+    ViewData["FormPartial"] = "_AssignRolesModal";
+}
+
+<partial name="_StandaloneForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

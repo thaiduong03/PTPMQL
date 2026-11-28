@@ -9,12 +9,20 @@
         <h1 class="h2 mb-1">Quản lý sinh viên</h1>
         <p class="text-muted mb-0">Danh sách sinh viên và thông tin khoa đang theo học.</p>
     </div>
-    <a asp-action="Create" data-ajax-modal data-modal-title="Thêm sinh viên" class="btn btn-success">Thêm sinh viên</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ImportTemplate" class="btn btn-outline-secondary">Tải file mẫu</a>
+        <a asp-action="Import" data-ajax-modal data-modal-title="Nhập sinh viên từ Excel" class="btn btn-outline-success">Nhập Excel</a>
+        <a asp-action="Create" data-ajax-modal data-modal-title="Thêm sinh viên" class="btn btn-success">Thêm sinh viên</a>
+    </div>
 </div>
 
 @if (TempData["SuccessMessage"] is string successMessage)
 {
     <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
 }
 <div id="ajaxFeedback" aria-live="polite"></div>
 
