@@ -1,0 +1,25 @@
+@model IEnumerable<DemoMVC.Models.Product>
+
+@if (Model.Any())
+{
+    foreach (var product in Model)
+    {
+        <tr>
+            <td>@product.Id</td>
+            <td>@product.Name</td>
+            <td>@product.Price.ToString("N0") VNĐ</td>
+            <td>@product.Description</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-primary">Chi tiết</a>
+                <a asp-action="Edit" asp-route-id="@product.Id" data-ajax-modal data-modal-title="Sửa sản phẩm" class="btn btn-sm btn-warning">Sửa</a>
+                <a asp-action="Delete" asp-route-id="@product.Id" data-ajax-modal data-modal-title="Xóa sản phẩm" class="btn btn-sm btn-danger">Xóa</a>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="5" class="text-center text-muted py-4">Không tìm thấy sản phẩm phù hợp.</td>
+    </tr>
+}

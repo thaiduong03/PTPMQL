@@ -1,0 +1,19 @@
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.Product>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Giá</th>
+                <th>Mô tả</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            <partial name="_ProductRows" model="Model.Items" />
+        </tbody>
+    </table>
+</div>
+<partial name="_Pagination" model="Model" />

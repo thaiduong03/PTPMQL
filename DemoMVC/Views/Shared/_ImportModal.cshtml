@@ -1,0 +1,30 @@
+@model DemoMVC.Services.Import.ImportFormViewModel
+@using DemoMVC.Services.Import
+
+<form asp-controller="@Model.ControllerName" asp-action="ImportPreview" method="post" enctype="multipart/form-data">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    <p class="text-muted">
+        Tải <a asp-controller="@Model.ControllerName" asp-action="ImportTemplate">file Excel mẫu</a>, điền dữ liệu @Model.EntityName vào sheet <strong>DuLieu</strong> rồi tải lên.
+        Hệ thống sẽ kiểm tra từng dòng và cho bạn xem trước trước khi ghi.
+    </p>
+    <div class="mb-3">
+        <label for="importFile" class="form-label">File Excel (.xlsx, tối đa 5 MB)</label>
+        <input id="importFile" type="file" name="file" class="form-control" required
+               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+    </div>
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">Khi dữ liệu trùng với dữ liệu đã có</legend>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="mode" id="modeBoSung" value="@ImportMode.BoSung" checked="@(Model.Mode == ImportMode.BoSung)" />
+            <label class="form-check-label" for="modeBoSung">Chỉ ghi bổ sung (bỏ qua dòng trùng)</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="mode" id="modeGhiDe" value="@ImportMode.GhiDe" checked="@(Model.Mode == ImportMode.GhiDe)" />
+            <label class="form-check-label" for="modeGhiDe">Ghi đè dữ liệu trùng</label>
+        </div>
+    </fieldset>
+    <button type="submit" class="btn btn-primary">Tải lên và kiểm tra</button>
+</form>

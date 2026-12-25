@@ -1,0 +1,24 @@
+@model DemoMVC.ViewModels.Admin.RoleListItem
+
+@if (Model.IsAdmin)
+{
+    <div class="alert alert-warning" role="alert">Role Admin là role hệ thống nên không thể xóa.</div>
+}
+else
+{
+    <div class="alert alert-warning" role="alert">
+        Bạn có chắc chắn muốn xóa role này không? @Model.UserCount người dùng sẽ mất role này và @Model.PermissionCount quyền đã cấp sẽ bị xóa.
+    </div>
+}
+<dl class="row">
+    <dt class="col-sm-3">Tên role</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+    <dt class="col-sm-3">Người dùng</dt>
+    <dd class="col-sm-9">@Model.UserCount</dd>
+    <dt class="col-sm-3">Quyền</dt>
+    <dd class="col-sm-9">@Model.PermissionCount</dd>
+</dl>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger" disabled="@Model.IsAdmin">Xác nhận xóa</button>
+</form>

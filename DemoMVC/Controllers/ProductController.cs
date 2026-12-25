@@ -1,5 +1,7 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.Services.Import;
+using DemoMVC.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,30 +10,86 @@ namespace DemoMVC.Controllers;
 public class ProductController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly ProductImporter _importer;
+    private readonly ImportWorkflow _importWorkflow;
 
-    public ProductController(ApplicationDbContext context)
+    public ProductController(ApplicationDbContext context, ProductImporter importer, ImportWorkflow importWorkflow)
     {
         _context = context;
+        _importer = importer;
+        _importWorkflow = importWorkflow;
     }
+
+    [HttpGet]
+    public Task<IActionResult> ImportTemplate() => _importWorkflow.TemplateAsync(this, _importer);
+
+    [HttpGet]
+    public IActionResult Import() => _importWorkflow.Form(this, _importer);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    [RequestSizeLimit(ImportFileStore.MaxFileSize + 64 * 1024)]
+    public Task<IActionResult> ImportPreview(IFormFile? file, ImportMode mode) =>
+        _importWorkflow.PreviewAsync(this, _importer, file, mode);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public Task<IActionResult> ImportConfirm(string token, ImportMode mode) =>
+        _importWorkflow.ConfirmAsync(this, _importer, token, mode);
 
     // GET: /Product
-    public IActionResult Index()
-    {
-        return View();
-    }
+    public IActionResult Index() => RedirectToAction(nameof(List));
 
-    // GET: /Product/List
-    public IActionResult List()
+    // Attribute routing: /san-pham (URL chính) và /Product/List (giữ URL cũ).
+    // Order nhỏ hơn được ưu tiên khi sinh link bằng asp-action / RedirectToAction.
+    [HttpGet]
+    [Route("san-pham", Order = 0)]
+    [Route("Product/List", Order = 1)]
+    public async Task<IActionResult> List(string? searchTerm, int page = 1)
     {
-        var products = _context.Products.ToList();
+        searchTerm = searchTerm?.Trim();
+        var query = _context.Products.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(product =>
+                product.Name.Contains(searchTerm) ||
+                product.Description.Contains(searchTerm));
+        }
 
-        return View(products);
+        var totalCount = await query.CountAsync();
+        var pageSize = PagedResult<Product>.DefaultPageSize;
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        page = Math.Clamp(page, 1, Math.Max(totalPages, 1));
+
+        var products = await query
+            .OrderBy(product => product.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        var result = new PagedResult<Product>
+        {
+            Items = products,
+            PageNumber = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            SearchTerm = searchTerm
+        };
+
+        if (Request.IsAjaxRequest())
+        {
+            return PartialView("_ProductResults", result);
+        }
+
+        return View(result);
     }
 
     // GET: /Product/Create
     [HttpGet]
     public IActionResult Create()
     {
+        if (Request.IsAjaxRequest())
+        {
+            return PartialView("_CreateModal");
+        }
+
         return View();
     }
 
@@ -42,6 +100,11 @@ public class ProductController : Controller
     {
         if (!ModelState.IsValid)
         {
+            if (Request.IsAjaxRequest())
+            {
+                return PartialView("_CreateModal", product);
+            }
+
             return View(product);
         }
 
@@ -53,13 +116,21 @@ public class ProductController : Controller
         TempData["SuccessMessage"] =
             "Sản phẩm đã được tạo thành công.";
 
+        if (Request.IsAjaxRequest())
+        {
+            return Json(new { success = true, message = TempData["SuccessMessage"] });
+        }
+
         return RedirectToAction(
             nameof(Details),
             new { id = product.Id });
     }
 
-    // GET: /Product/Details/1
+    // Attribute routing có ràng buộc kiểu: /san-pham/1 hoặc /Product/Details/1.
+    // {id:int} chỉ nhận số nguyên, ví dụ /san-pham/abc sẽ trả về 404.
     [HttpGet]
+    [Route("san-pham/{id:int}", Order = 0)]
+    [Route("Product/Details/{id:int}", Order = 1)]
     public IActionResult Details(int id)
     {
         var product = _context.Products
@@ -87,6 +158,11 @@ public class ProductController : Controller
             return NotFound();
         }
 
+        if (Request.IsAjaxRequest())
+        {
+            return PartialView("_EditModal", product);
+        }
+
         return View(product);
     }
 
@@ -100,16 +176,36 @@ public class ProductController : Controller
             return NotFound();
         }
 
+        var existingProduct = _context.Products
+            .FirstOrDefault(p => p.Id == id);
+
+        if (existingProduct == null)
+        {
+            return NotFound();
+        }
+
         if (!ModelState.IsValid)
         {
+            if (Request.IsAjaxRequest())
+            {
+                return PartialView("_EditModal", product);
+            }
+
             return View(product);
         }
 
-        _context.Products.Update(product);
+        existingProduct.Name = product.Name;
+        existingProduct.Price = product.Price;
+        existingProduct.Description = product.Description;
         _context.SaveChanges();
 
         TempData["SuccessMessage"] =
             "Sản phẩm đã được cập nhật thành công.";
+
+        if (Request.IsAjaxRequest())
+        {
+            return Json(new { success = true, message = TempData["SuccessMessage"] });
+        }
 
         return RedirectToAction(
             nameof(Details),
@@ -125,6 +221,11 @@ public IActionResult Delete(int id)
     if (product == null)
     {
         return NotFound();
+    }
+
+    if (Request.IsAjaxRequest())
+    {
+        return PartialView("_DeleteModal", product);
     }
 
     return View(product);
@@ -148,6 +249,11 @@ public IActionResult DeleteConfirmed(int id)
 
     TempData["SuccessMessage"] =
         "Sản phẩm đã được xóa thành công.";
+
+    if (Request.IsAjaxRequest())
+    {
+        return Json(new { success = true, message = TempData["SuccessMessage"] });
+    }
 
     return RedirectToAction(nameof(List));
 }

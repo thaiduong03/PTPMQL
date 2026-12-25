@@ -1,0 +1,29 @@
+@model DemoMVC.ViewModels.Account.EmailViewModel
+@{
+    var action = (string)ViewData["FormAction"]!;
+    var heading = (string)ViewData["Title"]!;
+    var description = (string)ViewData["Description"]!;
+    var submitText = (string)ViewData["SubmitText"]!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-1">@heading</h1>
+                <p class="text-muted mb-4">@description</p>
+                <form asp-action="@action" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">@submitText</button>
+                </form>
+                <hr />
+                <div class="small text-center"><a asp-action="Login">Quay lại đăng nhập</a></div>
+            </div>
+        </div>
+    </div>
+</div>

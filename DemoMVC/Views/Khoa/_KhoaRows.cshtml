@@ -1,0 +1,24 @@
+@model IEnumerable<DemoMVC.Models.Khoa>
+
+@if (Model.Any())
+{
+    foreach (var khoa in Model)
+    {
+        <tr>
+            <td class="fw-semibold">@khoa.MaKhoa</td>
+            <td>@khoa.TenKhoa</td>
+            <td>@(string.IsNullOrWhiteSpace(khoa.MoTa) ? "—" : khoa.MoTa)</td>
+            <td class="text-center">@khoa.SinhViens.Count</td>
+            <td class="text-end text-nowrap">
+                <a asp-action="Edit" asp-route-id="@khoa.Id" data-ajax-modal data-modal-title="Sửa thông tin khoa" class="btn btn-sm btn-outline-primary">Sửa</a>
+                <a asp-action="Delete" asp-route-id="@khoa.Id" data-ajax-modal data-modal-title="Xóa khoa" class="btn btn-sm btn-outline-danger">Xóa</a>
+            </td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="5" class="text-center text-muted py-5">Không tìm thấy khoa phù hợp.</td>
+    </tr>
+}

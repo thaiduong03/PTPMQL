@@ -1,0 +1,42 @@
+@model DemoMVC.ViewModels.Admin.AssignRolesViewModel
+
+<form asp-action="AssignRoles" asp-route-id="@Model.UserId" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <dl class="row mb-3">
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+        <dt class="col-sm-3">Họ và tên</dt>
+        <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.HoTen) ? "—" : Model.HoTen)</dd>
+    </dl>
+    @if (Model.Roles.Count == 0)
+    {
+        <div class="alert alert-info">Chưa có role nào. Hãy tạo role trước.</div>
+    }
+    else
+    {
+        <fieldset class="mb-3">
+            <legend class="fs-6 fw-semibold">Chọn role</legend>
+            @for (var i = 0; i < Model.Roles.Count; i++)
+            {
+                var role = Model.Roles[i];
+                var inputId = $"role_{i}";
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="@inputId" name="selectedRoles" value="@role.Name"
+                           checked="@role.Selected" disabled="@role.Locked" />
+                    <label class="form-check-label" for="@inputId">
+                        @role.Name
+                        @if (role.Locked)
+                        {
+                            <small class="text-muted">(không thể tự gỡ role Admin của chính mình)</small>
+                        }
+                    </label>
+                    @if (role.Locked)
+                    {
+                        <input type="hidden" name="selectedRoles" value="@role.Name" />
+                    }
+                </div>
+            }
+        </fieldset>
+    }
+    <button type="submit" class="btn btn-primary">Lưu role</button>
+</form>

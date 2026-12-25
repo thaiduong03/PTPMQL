@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Xác thực email";
+    var succeeded = ViewBag.Succeeded == true;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+                @if (succeeded)
+                {
+                    <h1 class="h3 mb-3 text-success">Xác thực thành công</h1>
+                    <p class="text-muted">Tài khoản của bạn đã được xác thực. Bạn có thể đăng nhập ngay bây giờ.</p>
+                    <a asp-action="Login" class="btn btn-primary">Đăng nhập</a>
+                }
+                else
+                {
+                    <h1 class="h3 mb-3 text-danger">Xác thực thất bại</h1>
+                    <p class="text-muted">Liên kết xác thực không hợp lệ hoặc đã hết hạn.</p>
+                    <a asp-action="ResendConfirmation" class="btn btn-outline-primary">Gửi lại email xác thực</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

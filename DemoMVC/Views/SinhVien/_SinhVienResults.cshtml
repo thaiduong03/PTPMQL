@@ -1,0 +1,21 @@
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.Models.SinhVien>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Mã sinh viên</th>
+                <th scope="col">Họ và tên</th>
+                <th scope="col">Năm nhập học</th>
+                <th scope="col">Mã hệ</th>
+                <th scope="col">Mã ngành</th>
+                <th scope="col">Khoa</th>
+                <th scope="col" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            <partial name="_SinhVienRows" model="Model.Items" />
+        </tbody>
+    </table>
+</div>
+<partial name="_Pagination" model="Model" />

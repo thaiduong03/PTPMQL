@@ -1,4 +1,4 @@
-﻿name: .NET Build
+name: .NET CI/CD
 
 on:
   push:
@@ -6,7 +6,11 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
 jobs:
+  # CI: chạy với mọi Pull Request và mọi lần push vào main
   build:
     runs-on: ubuntu-latest
 
@@ -24,3 +28,81 @@ jobs:
 
       - name: Build
         run: dotnet build DemoMVC/DemoMVC.csproj --no-restore
+
+  # CD: chỉ chạy khi code đã vào main và biến DEPLOY_ENABLED = true
+  # (Settings > Secrets and variables > Actions). Xem hướng dẫn trong README.md.
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        run: dotnet publish DemoMVC/DemoMVC.csproj -c Release -o publish
+
+      # Script SQL tạo/cập nhật bảng, tải về ở trang kết quả workflow
+      - name: Create migration script
+        run: |
+          dotnet tool install --global dotnet-ef --version 8.0.31
+          "$HOME/.dotnet/tools/dotnet-ef" migrations script --idempotent --project DemoMVC/DemoMVC.csproj --output migrate.sql
+
+      - name: Upload migration script
+        uses: actions/upload-artifact@v4
+        with:
+          name: migrate-sql
+          path: migrate.sql
+
+      # Cấu hình thật chỉ nằm trong GitHub Secrets, không commit vào repo
+      - name: Create production settings
+        env:
+          DB_CONNECTION: ${{ secrets.DB_CONNECTION }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$DB_CONNECTION" ]; then
+            echo "::error::Chưa đặt secret DB_CONNECTION"
+            exit 1
+          fi
+          jq -n '{
+            ConnectionStrings: { DefaultConnection: env.DB_CONNECTION },
+            AdminAccount: { Email: env.ADMIN_EMAIL, Password: env.ADMIN_PASSWORD }
+          }' > publish/appsettings.Production.json
+
+      - name: Deploy over FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.FTP_DIR || '/wwwroot' }}
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Chưa đặt đủ secret FTP_HOST, FTP_USER, FTP_PASSWORD"
+            exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # app_offline.htm làm IIS tạm dừng web để không bị khóa file .dll khi chép đè
+          echo '<h1>Website đang cập nhật, vui lòng quay lại sau ít phút.</h1>' > app_offline.htm
+          lftp -c "
+            set cmd:fail-exit yes;
+            set ftp:ssl-force yes;
+            set ftp:ssl-protect-data yes;
+            set net:max-retries 3;
+            set net:timeout 30;
+            open --env-password -u '$FTP_USER' 'ftp://$FTP_HOST';
+            cd '$FTP_DIR';
+            put app_offline.htm;
+            !sleep 10;
+            mirror --reverse --verbose publish .;
+            rm app_offline.htm;
+          "

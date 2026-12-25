@@ -1,0 +1,117 @@
+@model DemoMVC.ViewModels.Admin.RolePermissionsViewModel
+
+@{
+    ViewData["Title"] = $"Phân quyền: {Model.RoleName}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Phân quyền cho role <span class="text-primary">@Model.RoleName</span></h1>
+        <p class="text-muted mb-0">Tick các chức năng mà role này được phép sử dụng.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+<div id="permissionFeedback" aria-live="polite"></div>
+
+@if (Model.IsAdmin)
+{
+    <div class="alert alert-info">Role <strong>Admin</strong> luôn có toàn quyền trên mọi chức năng, không cần tick quyền.</div>
+}
+
+<form id="permissionForm" asp-action="Edit" asp-route-id="@Model.RoleId" method="post">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-check-all="true" disabled="@Model.IsAdmin">Chọn tất cả</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-check-all="false" disabled="@Model.IsAdmin">Bỏ chọn tất cả</button>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var group in Model.Groups)
+        {
+            var groupId = $"group_{group.ControllerName}";
+            <div class="col-md-6 col-xl-4">
+                <div class="card shadow-sm h-100" data-permission-group>
+                    <div class="card-header bg-light">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="@groupId" data-group-toggle
+                                   checked="@(Model.IsAdmin || group.Actions.All(a => a.Selected))" disabled="@Model.IsAdmin" />
+                            <label class="form-check-label fw-semibold" for="@groupId">@group.ControllerName</label>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var permission in group.Actions)
+                        {
+                            var inputId = $"perm_{permission.PermissionId}";
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="@inputId" name="permissionIds" value="@permission.PermissionId"
+                                       data-permission checked="@(Model.IsAdmin || permission.Selected)" disabled="@Model.IsAdmin" />
+                                <label class="form-check-label" for="@inputId">@permission.ActionName</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.IsAdmin)
+    {
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Lưu phân quyền</button>
+        </div>
+    }
+</form>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $form = $("#permissionForm");
+
+            function syncGroup($group) {
+                var $items = $group.find("[data-permission]");
+                $group.find("[data-group-toggle]").prop("checked", $items.length > 0 && $items.filter(":checked").length === $items.length);
+            }
+
+            $form.on("change", "[data-group-toggle]", function () {
+                $(this).closest("[data-permission-group]").find("[data-permission]").prop("checked", this.checked);
+            });
+            $form.on("change", "[data-permission]", function () {
+                syncGroup($(this).closest("[data-permission-group]"));
+            });
+            $form.on("click", "[data-check-all]", function () {
+                var checked = $(this).data("check-all") === true;
+                $form.find("[data-permission], [data-group-toggle]").prop("checked", checked);
+            });
+
+            $form.on("submit", function (event) {
+                event.preventDefault();
+                var $submit = $form.find(":submit").prop("disabled", true);
+                var $feedback = $("#permissionFeedback");
+
+                $.ajax({
+                    url: $form.attr("action"),
+                    method: "POST",
+                    data: $form.serialize(),
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                }).done(function (response) {
+                    $feedback.html($("<div class='alert alert-success' role='status'>").text(response.message));
+                }).fail(function (xhr) {
+                    var message = xhr.responseJSON && xhr.responseJSON.message
+                        ? xhr.responseJSON.message
+                        : "Không thể lưu phân quyền. Vui lòng thử lại.";
+                    $feedback.html($("<div class='alert alert-danger' role='alert'>").text(message));
+                }).always(function () {
+                    $submit.prop("disabled", false);
+                });
+            });
+        });
+    </script>
+}
