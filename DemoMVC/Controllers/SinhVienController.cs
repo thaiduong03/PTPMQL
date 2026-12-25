@@ -83,9 +83,6 @@ public class SinhVienController : Controller
         // The key is generated below and is intentionally absent from the create form.
         ModelState.Remove(nameof(sinhVien.MaSinhVien));
 
-        if (sinhVien.NamNhapHoc > DateTime.Today.Year)
-            ModelState.AddModelError(nameof(sinhVien.NamNhapHoc), "Năm nhập học không được lớn hơn năm hiện tại.");
-
         if (!await _context.Khoas.AnyAsync(k => k.Id == sinhVien.KhoaId))
             ModelState.AddModelError(nameof(sinhVien.KhoaId), "Khoa được chọn không tồn tại.");
         if (ModelState.IsValid)

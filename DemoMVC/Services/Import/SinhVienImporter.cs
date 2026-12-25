@@ -51,7 +51,7 @@ public class SinhVienImporter : ExcelImporter<SinhVienImportRow>
             "Để trống với sinh viên mới: mã được sinh tự động theo năm nhập học + hệ đào tạo + ngành + số thứ tự. " +
             "Điền mã đã có để cập nhật (ghi đè) họ tên và khoa của sinh viên đó.", "", IsText: true),
         new ImportColumn(HoTenColumn, true, "Họ và tên, tối đa 150 ký tự.", "Nguyễn Văn Ví Dụ"),
-        new ImportColumn(NamNhapHocColumn, true, "Năm nhập học (2000 đến năm hiện tại). Bắt buộc với sinh viên mới; bỏ qua khi cập nhật.", DateTime.Today.Year.ToString()),
+        new ImportColumn(NamNhapHocColumn, true, "Năm nhập học (2000 đến 2099). Bắt buộc với sinh viên mới; bỏ qua khi cập nhật.", DateTime.Today.Year.ToString()),
         new ImportColumn(MaHeDaoTaoColumn, true, "Mã hệ đào tạo gồm 2 chữ số. Bắt buộc với sinh viên mới; bỏ qua khi cập nhật.", "01", IsText: true),
         new ImportColumn(MaNganhColumn, true, "Mã ngành gồm 2 chữ số. Bắt buộc với sinh viên mới; bỏ qua khi cập nhật.", "02", IsText: true),
         new ImportColumn(MaKhoaColumn, true, "Mã khoa đã có trong hệ thống (xem sheet DanhSachKhoa).", "DCT", IsText: true)
@@ -95,8 +95,6 @@ public class SinhVienImporter : ExcelImporter<SinhVienImportRow>
         {
             if (namNhapHoc == null && string.IsNullOrWhiteSpace(row.Text(NamNhapHocColumn)))
                 row.AddError(NamNhapHocColumn, "Vui lòng nhập năm nhập học.");
-            else if (namNhapHoc > DateTime.Today.Year)
-                row.AddError(NamNhapHocColumn, "Năm nhập học không được lớn hơn năm hiện tại.");
         }
 
         // Dùng lại DataAnnotations của SinhVien. Với dòng cập nhật, các phần cấu thành mã
