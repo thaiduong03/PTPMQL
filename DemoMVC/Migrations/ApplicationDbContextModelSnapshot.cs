@@ -139,8 +139,8 @@ namespace DemoMVC.Migrations
                         {
                             Id = 3,
                             MaKhoa = "DCD",
-                            MoTa = "Đào tạo và nghiên cứu lĩnh vực dầu khí.",
-                            TenKhoa = "Khoa Dầu khí"
+                            MoTa = "Đào tạo và nghiên cứu lĩnh vực dầu khí và năng lượng.",
+                            TenKhoa = "Khoa Dầu khí và Năng lượng"
                         },
                         new
                         {
@@ -160,8 +160,8 @@ namespace DemoMVC.Migrations
                         {
                             Id = 6,
                             MaKhoa = "DCDL",
-                            MoTa = "Đào tạo và nghiên cứu lĩnh vực địa chất.",
-                            TenKhoa = "Khoa Địa chất"
+                            MoTa = "Đào tạo và nghiên cứu lĩnh vực khoa học và kỹ thuật địa chất.",
+                            TenKhoa = "Khoa Khoa học và Kỹ thuật Địa chất"
                         },
                         new
                         {
@@ -176,6 +176,34 @@ namespace DemoMVC.Migrations
                             MaKhoa = "DMT",
                             MoTa = "Đào tạo và nghiên cứu lĩnh vực môi trường.",
                             TenKhoa = "Khoa Môi trường"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            MaKhoa = "DXD",
+                            MoTa = "Đào tạo và nghiên cứu lĩnh vực xây dựng.",
+                            TenKhoa = "Khoa Xây dựng"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            MaKhoa = "DCB",
+                            MoTa = "Giảng dạy và nghiên cứu các môn khoa học cơ bản.",
+                            TenKhoa = "Khoa Khoa học cơ bản"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            MaKhoa = "DLL",
+                            MoTa = "Giảng dạy và nghiên cứu các môn lý luận chính trị.",
+                            TenKhoa = "Khoa Lý luận chính trị"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            MaKhoa = "DQP",
+                            MoTa = "Giảng dạy giáo dục quốc phòng và an ninh.",
+                            TenKhoa = "Khoa Giáo dục Quốc phòng"
                         });
                 });
 
