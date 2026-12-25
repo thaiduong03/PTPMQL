@@ -38,7 +38,11 @@ public class ProductController : Controller
     // GET: /Product
     public IActionResult Index() => RedirectToAction(nameof(List));
 
-    // GET: /Product/List
+    // Attribute routing: /san-pham (URL chính) và /Product/List (giữ URL cũ).
+    // Order nhỏ hơn được ưu tiên khi sinh link bằng asp-action / RedirectToAction.
+    [HttpGet]
+    [Route("san-pham", Order = 0)]
+    [Route("Product/List", Order = 1)]
     public async Task<IActionResult> List(string? searchTerm, int page = 1)
     {
         searchTerm = searchTerm?.Trim();
@@ -122,8 +126,11 @@ public class ProductController : Controller
             new { id = product.Id });
     }
 
-    // GET: /Product/Details/1
+    // Attribute routing có ràng buộc kiểu: /san-pham/1 hoặc /Product/Details/1.
+    // {id:int} chỉ nhận số nguyên, ví dụ /san-pham/abc sẽ trả về 404.
     [HttpGet]
+    [Route("san-pham/{id:int}", Order = 0)]
+    [Route("Product/Details/{id:int}", Order = 1)]
     public IActionResult Details(int id)
     {
         var product = _context.Products
