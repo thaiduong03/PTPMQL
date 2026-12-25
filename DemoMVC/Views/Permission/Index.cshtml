@@ -1,4 +1,4 @@
-@model IReadOnlyList<DemoMVC.ViewModels.Admin.RoleListItem>
+@model DemoMVC.ViewModels.PagedResult<DemoMVC.ViewModels.Admin.RoleListItem>
 
 @{
     ViewData["Title"] = "Phân quyền";
@@ -15,6 +15,22 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
+        <form method="get" class="row g-2 align-items-center mb-3">
+            <div class="col-sm-8 col-md-6">
+                <label class="visually-hidden" for="permissionRoleSearch">Tìm role</label>
+                <input id="permissionRoleSearch" type="search" name="searchTerm" value="@Model.SearchTerm" class="form-control" placeholder="Tìm theo tên role..." />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+            {
+                <div class="col-auto">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            }
+        </form>
+
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -26,11 +42,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Model.Count == 0)
+                    @if (Model.Items.Count == 0)
                     {
-                        <tr><td colspan="4" class="text-center text-muted py-5">Chưa có role nào.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-5">@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "Chưa có role nào." : "Không tìm thấy role phù hợp.")</td></tr>
                     }
-                    @foreach (var role in Model)
+                    @foreach (var role in Model.Items)
                     {
                         <tr>
                             <td class="fw-semibold">@role.Name</td>
@@ -53,5 +69,6 @@
                 </tbody>
             </table>
         </div>
+        <partial name="_Pagination" model="Model" />
     </div>
 </div>

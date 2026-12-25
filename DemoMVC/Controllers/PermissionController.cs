@@ -1,6 +1,7 @@
 using DemoMVC.Data;
 using DemoMVC.Models;
 using DemoMVC.Services.Permissions;
+using DemoMVC.ViewModels;
 using DemoMVC.ViewModels.Admin;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,11 +19,24 @@ public class PermissionController : Controller
         _permissionService = permissionService;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? searchTerm, int page = 1)
     {
-        var roles = await _context.Roles
-            .AsNoTracking()
+        searchTerm = searchTerm?.Trim();
+        var query = _context.Roles.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(r => r.Name!.Contains(searchTerm));
+        }
+
+        var totalCount = await query.CountAsync();
+        var pageSize = PagedResult<RoleListItem>.DefaultPageSize;
+        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+        page = Math.Clamp(page, 1, Math.Max(totalPages, 1));
+
+        var roles = await query
             .OrderBy(r => r.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(r => new RoleListItem
             {
                 Id = r.Id,
@@ -32,8 +46,17 @@ public class PermissionController : Controller
                 IsAdmin = r.NormalizedName == IdentityDataSeeder.AdminRole.ToUpper()
             })
             .ToListAsync();
+        var result = new PagedResult<RoleListItem>
+        {
+            Items = roles,
+            PageNumber = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            SearchTerm = searchTerm
+        };
+
         ViewBag.TotalPermissions = await _context.Permissions.CountAsync();
-        return View(roles);
+        return View(result);
     }
 
     [HttpGet]
